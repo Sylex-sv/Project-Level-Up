@@ -40,7 +40,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;margin-top:24px;font-si
 <body>
 <div class="app" id="app">
 <header>
- <div><div class="tag">PERSONAL DEVELOPMENT SYSTEM</div><div class="brand">PROJECT <span class="blue">LEVEL UP</span></div><div class="muted" style="font-size:11px">PLAYER TERMINAL · VERSION 1.1</div></div>
+ <div><div class="tag">PERSONAL DEVELOPMENT SYSTEM</div><div class="brand">PROJECT <span class="blue">LEVEL UP</span></div><div class="muted" style="font-size:11px">PLAYER TERMINAL · VERSION 1.3</div></div>
  <div style="text-align:right"><div class="muted" style="font-size:11px">PLAYER RANK</div><strong class="blue" id="rank">E-RANK</strong></div>
 </header>
 
@@ -78,7 +78,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;margin-top:24px;font-si
 
 <section class="view" id="training">
  <div class="tag">PHYSICAL DEVELOPMENT</div><div class="section">Training Center</div><p class="muted" style="font-size:13px">Beginner full-body program. Keep reps controlled and stop if you feel pain.</p>
- <div class="panel"><div class="between"><strong>FULL BODY · DAY A</strong><span class="tag">BEGINNER</span></div><div id="exercises"></div><button class="btn full" id="logWorkout">COMPLETE WORKOUT · +30 XP</button><p class="muted" style="font-size:11px">Rest 1–2 minutes between sets. Leave a couple of good reps in reserve.</p></div>
+ <div class="panel"><div class="section">Weekly Workout Calendar</div><p class="muted" style="font-size:12px">Choose your training days. Quest attempts count completed workouts, not rest days.</p><div id="scheduleDays" class="grid2"></div><div id="scheduleSummary" class="muted" style="font-size:12px;margin-top:10px"></div></div><div class="panel"><div class="between"><strong>FULL BODY · DAY A</strong><span class="tag">BEGINNER</span></div><div id="exercises"></div><button class="btn full" id="logWorkout">COMPLETE WORKOUT</button><p class="muted" style="font-size:11px">Log each exercise separately for its XP reward, then complete the workout for the bonus. Rest 1–2 minutes between sets. Leave a couple of good reps in reserve.</p></div><div class="panel"><div class="section">Hidden Upgrade Quest</div><div id="hiddenQuest"></div></div>
  <div class="panel"><div class="section">Training Milestone</div><div class="between"><span style="font-size:13px">Consecutive push-ups</span><strong class="blue" id="pushStat">8 reps</strong></div><p class="muted" style="font-size:12px">First target: 10 clean repetitions.</p><button class="smallbtn" id="updatePush">UPDATE PUSH-UP RECORD</button></div>
  <div class="panel"><div class="section">Workout History</div><div id="history" class="muted" style="font-size:13px">No workouts logged yet.</div></div>
 </section>
@@ -94,7 +94,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;margin-top:24px;font-si
  <div class="tag">RECOGNITION</div><div class="section">Achievement Hall</div><p class="muted" style="font-size:13px">Milestones earned through real progress.</p><div id="achievementList" class="grid2"></div>
 </section>
 </main>
-<footer class="between"><span class="muted">PROJECT LEVEL UP · PLAYER V1</span><button id="reset" class="smallbtn">RESET PLAYER DATA</button></footer>
+<footer class="between" style="flex-wrap:wrap"><span class="muted">PROJECT LEVEL UP · PLAYER V1.3</span><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="exportSave" class="smallbtn">EXPORT SAVE</button><label class="smallbtn" for="importSave" style="margin:0;cursor:pointer">IMPORT SAVE</label><input id="importSave" type="file" accept=".json,application/json" style="display:none"><button id="reset" class="smallbtn">RESET PLAYER DATA</button></div></footer>
 </div>
 <div class="notice" id="notice" role="status" aria-live="polite"></div>
 
@@ -116,7 +116,8 @@ footer{border-top:1px solid var(--line);padding-top:16px;margin-top:24px;font-si
   const defaults = () => ({
     xp:0, workouts:0, quests:[], weekly:[], streak:0, lastActive:"",
     protein:0, meals:[], water:0, pushups:8, history:[], name:"PLAYER",
-    weekStart:weekKey(), workoutsThisWeek:0, movementThisWeek:0
+    weekStart:weekKey(), workoutsThisWeek:0, movementThisWeek:0,
+    schedule:[1,3,5], exerciseLogs:[], exerciseLevels:{}, hiddenQuest:null, questCooldownUntil:""
   });
   let data = defaults();
   try {
@@ -203,7 +204,11 @@ footer{border-top:1px solid var(--line);padding-top:16px;margin-top:24px;font-si
       return `<div class="quest"><div style="flex:1"><div style="font-size:13px;font-weight:700">${title}</div><div class="muted" style="font-size:11px">${xp} XP · ${done?"Completed":"Weekly challenge"}</div></div><span class="blue" style="font-size:11px">${done?"✓ DONE":"ACTIVE"}</span></div>`;
     }).join("");
 
-    $("exercises").innerHTML=exercises.map(([name,reps,focus,cap,next,nextTarget])=>`<div class="exercise"><strong style="font-size:13px">${name}</strong><div class="blue" style="font-size:12px">Current: ${reps}</div><div class="muted" style="font-size:11px">${focus}</div><div style="margin-top:8px;font-size:12px"><strong>Upgrade cap:</strong> ${cap}</div><div class="muted" style="font-size:12px"><strong>Next:</strong> ${next} · Start at ${nextTarget}</div></div>`).join("");
+    $("exercises").innerHTML=exercises.map(([name,reps,focus,cap,next,nextTarget,xp],i)=>{const done=data.exerciseLogs.includes(`${today()}:${i}`);const level=data.exerciseLevels[i]||0;const displayName=level?next:name;const displayReps=level?nextTarget:reps;return `<div class="exercise"><strong style="font-size:13px">${displayName}</strong><div class="blue" style="font-size:12px">Current: ${displayReps} · Upgrade tier ${level}</div><div class="muted" style="font-size:11px">${focus}</div><div style="margin-top:8px;font-size:12px"><strong>Upgrade cap:</strong> ${cap}</div><div class="muted" style="font-size:12px"><strong>Next:</strong> ${next} · Start at ${nextTarget}</div><button class="smallbtn" data-exercise="${i}" style="margin-top:8px" ${done?"disabled":""}>${done?"COMPLETED TODAY":"COMPLETE EXERCISE · +"+xp+" XP"}</button></div>`;}).join("");
+    $("scheduleDays").innerHTML=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"].map((day,i)=>`<label class="quest" style="display:flex;align-items:center;gap:8px"><input type="checkbox" data-schedule="${i}" style="width:auto" ${data.schedule.includes(i)?"checked":""}><span>${day}</span></label>`).join("");
+    $("scheduleSummary").textContent=data.schedule.length?`Training days: ${data.schedule.map(i=>["Mon","Tue","Wed","Thu","Fri","Sat","Sun"][i]).join(", ")}`:"No training days selected yet.";
+    const hq=data.hiddenQuest;const cooldown=data.questCooldownUntil&&data.questCooldownUntil>=today();
+    $("hiddenQuest").innerHTML=cooldown?`<div class="muted">Quest failed. Recovery cooldown active until ${data.questCooldownUntil}. The next challenge will be tougher.</div>`:hq?`<div class="blue" style="font-weight:800">MYSTERY CHALLENGE · ${hq.exerciseName}</div><p style="font-size:13px">Reach the upgrade benchmark: <strong>${hq.benchmark}</strong></p><div class="muted" style="font-size:12px">Workouts remaining: ${hq.remaining} · Progress: ${hq.progress}/${hq.target}</div>`:`<div class="muted">No hidden quest active. Complete a workout on a scheduled day to trigger one.</div>`;
     $("pushStat").textContent=`${data.pushups} reps`;
     $("history").innerHTML=data.history.length?data.history.slice(0,7).map(item=>`<div class="between" style="padding:8px 0;border-bottom:1px solid #26364b"><span>${item.date}</span><strong class="blue">Full Body · +30 XP</strong></div>`).join(""):"No workouts logged yet.";
 
@@ -255,10 +260,40 @@ footer{border-top:1px solid var(--line);padding-top:16px;margin-top:24px;font-si
     if(data.meals.includes(key))return;
     data.meals.push(key); save(); render(); notify("MEAL LOGGED");
   });
+
+  $("scheduleDays").addEventListener("change",event=>{
+    const input=event.target.closest("[data-schedule]");
+    if(!input)return;
+    const day=Number(input.dataset.schedule);
+    data.schedule=input.checked?[...new Set([...data.schedule,day])]:data.schedule.filter(x=>x!==day);
+    data.schedule.sort((a,b)=>a-b);save();render();
+  });
+  $("exercises").addEventListener("click",event=>{
+    const button=event.target.closest("[data-exercise]");
+    if(!button)return;
+    const i=Number(button.dataset.exercise);
+    const key=`${today()}:${i}`;
+    if(data.exerciseLogs.includes(key))return;
+    const xp=exercises[i][6];
+    data.exerciseLogs.push(key);data.xp+=xp;touch();
+    if(data.hiddenQuest&&data.hiddenQuest.exercise===i){
+      data.hiddenQuest.progress++;
+      if(data.hiddenQuest.progress>=data.hiddenQuest.target){
+        data.exerciseLevels[i]=(data.exerciseLevels[i]||0)+1;
+        data.hiddenQuest=null;
+        notify("HIDDEN QUEST CLEARED · EXERCISE UPGRADED!");
+      }else save();
+    }
+    save();render();notify(`EXERCISE COMPLETE · +${xp} XP`);
+  });
+
   $("logWorkout").addEventListener("click",()=>{
     if(data.history.some(item=>item.date===today())){notify("You already logged a workout today.");return;}
     data.workouts++;
     data.history.unshift({date:today()});
+    data.exerciseLogs=data.exerciseLogs.filter(x=>!x.startsWith(`${today()}:`));
+    if(data.hiddenQuest){data.hiddenQuest.remaining--;if(data.hiddenQuest.remaining<=0&&data.hiddenQuest.progress<data.hiddenQuest.target){data.hiddenQuest=null;const wait=1+Math.floor(Math.random()*8);const d=new Date();d.setDate(d.getDate()+wait);data.questCooldownUntil=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;data.questDifficulty=(data.questDifficulty||0)+1;}}
+    else if(!data.questCooldownUntil||data.questCooldownUntil<today()){const i=Math.floor(Math.random()*exercises.length);const duration=1+Math.floor(Math.random()*10);const diff=data.questDifficulty||0;data.hiddenQuest={exercise:i,exerciseName:exercises[i][0],benchmark:`${exercises[i][3]}${diff?` + ${diff} extra reps/set`:""}`,target:duration,remaining:duration,progress:0};}
     if(data.weekStart!==weekKey()){data.weekStart=weekKey();data.workoutsThisWeek=0;data.movementThisWeek=0;data.weekly=[];}
     data.workoutsThisWeek++;
     data.movementThisWeek++;
@@ -281,12 +316,57 @@ footer{border-top:1px solid var(--line);padding-top:16px;margin-top:24px;font-si
     if(Number.isInteger(reps)&&reps>=data.pushups&&reps<=200){data.pushups=reps;save();render();notify("PERSONAL RECORD UPDATED");}
     else notify("Enter a whole number at least as high as your current record.");
   });
+
+  // Export a portable JSON backup and import it on another version/device.
+  $("exportSave").addEventListener("click",()=>{
+    try {
+      const payload = {app:"PROJECT LEVEL UP",version:1,exportedAt:new Date().toISOString(),data};
+      const blob = new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "project-level-up-save.json";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+      notify("SAVE BACKUP EXPORTED");
+    } catch(err) { notify("EXPORT FAILED"); console.error(err); }
+  });
+
+  $("importSave").addEventListener("change",async event=>{
+    const file=event.target.files?.[0];
+    if(!file)return;
+    try {
+      const parsed=JSON.parse(await file.text());
+      const imported=parsed?.data ?? parsed;
+      if(!imported || typeof imported!=="object" || Array.isArray(imported) ||
+         !("xp" in imported) || !("workouts" in imported) ||
+         !Array.isArray(imported.quests) || !Array.isArray(imported.history)) {
+        throw new Error("Invalid save file");
+      }
+      if(!confirm("Import this save and replace the player data currently on this device?")) {
+        event.target.value="";
+        return;
+      }
+      data={...defaults(),...imported};
+      save();
+      render();
+      notify("SAVE IMPORTED SUCCESSFULLY");
+    } catch(err) {
+      notify("INVALID SAVE FILE");
+      console.error(err);
+    }
+    event.target.value="";
+  });
+
   $("reset").addEventListener("click",()=>{
     if(confirm("Permanently reset all PROJECT: LEVEL UP data? This cannot be undone.")){
       data=defaults();save();render();notify("PLAYER DATA RESET");
     }
   });
 
+  if(data.questCooldownUntil&&data.questCooldownUntil<today())data.questCooldownUntil="";
   // Reset daily-only trackers when the calendar date changes.
   if(data.lastActive!==today()){data.protein=0;data.meals=[];data.water=0;}
   // Reset weekly challenge counters at the start of a new week.
