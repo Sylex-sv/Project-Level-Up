@@ -40,7 +40,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;margin-top:24px;font-si
 <body>
 <div class="app" id="app">
 <header>
- <div><div class="tag">PERSONAL DEVELOPMENT SYSTEM</div><div class="brand">PROJECT <span class="blue">LEVEL UP</span></div><div class="muted" style="font-size:11px">PLAYER TERMINAL · VERSION 1.0</div></div>
+ <div><div class="tag">PERSONAL DEVELOPMENT SYSTEM</div><div class="brand">PROJECT <span class="blue">LEVEL UP</span></div><div class="muted" style="font-size:11px">PLAYER TERMINAL · VERSION 1.1</div></div>
  <div style="text-align:right"><div class="muted" style="font-size:11px">PLAYER RANK</div><strong class="blue" id="rank">E-RANK</strong></div>
 </header>
 
@@ -136,13 +136,14 @@ footer{border-top:1px solid var(--line);padding-top:16px;margin-top:24px;font-si
     ["w3","Complete 3 workouts this week",60],
     ["w5","Complete 5 days of movement or recovery",40]
   ];
+  // Progression milestones: complete every set at the cap with clean form before upgrading.
   const exercises = [
-    ["Push-ups","3 sets × 4–5 reps","Chest, shoulders, triceps"],
-    ["Bodyweight squats","3 sets × 12 reps","Quads and glutes"],
-    ["Reverse lunges","2 sets × 8 per leg","Legs and balance"],
-    ["Pike push-ups","2 sets × 4–5 reps","Shoulders"],
-    ["Glute bridges","3 sets × 12 reps","Glutes and hamstrings"],
-    ["Plank","3 sets × 20–30 sec","Core"]
+    ["Push-ups","3 sets × 4–5 reps","Chest, shoulders, triceps","3 × 12","Decline push-ups","3 × 6"],
+    ["Bodyweight squats","3 sets × 12 reps","Quads and glutes","3 × 20","Bulgarian split squats","2 × 6 per leg"],
+    ["Reverse lunges","2 sets × 8 per leg","Legs and balance","2 × 12 per leg","Bulgarian split squats","2 × 6 per leg"],
+    ["Pike push-ups","2 sets × 4–5 reps","Shoulders","3 × 10","Feet-elevated pike push-ups","3 × 5"],
+    ["Glute bridges","3 sets × 12 reps","Glutes and hamstrings","3 × 20","Single-leg glute bridges","3 × 8 per leg"],
+    ["Plank","3 sets × 20–30 sec","Core","3 × 60 sec","Hollow body hold","3 × 20 sec"]
   ];
   const save = () => {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
@@ -202,7 +203,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;margin-top:24px;font-si
       return `<div class="quest"><div style="flex:1"><div style="font-size:13px;font-weight:700">${title}</div><div class="muted" style="font-size:11px">${xp} XP · ${done?"Completed":"Weekly challenge"}</div></div><span class="blue" style="font-size:11px">${done?"✓ DONE":"ACTIVE"}</span></div>`;
     }).join("");
 
-    $("exercises").innerHTML=exercises.map(([name,reps,focus])=>`<div class="exercise"><strong style="font-size:13px">${name}</strong><div class="blue" style="font-size:12px">${reps}</div><div class="muted" style="font-size:11px">${focus}</div></div>`).join("");
+    $("exercises").innerHTML=exercises.map(([name,reps,focus,cap,next,nextTarget])=>`<div class="exercise"><strong style="font-size:13px">${name}</strong><div class="blue" style="font-size:12px">Current: ${reps}</div><div class="muted" style="font-size:11px">${focus}</div><div style="margin-top:8px;font-size:12px"><strong>Upgrade cap:</strong> ${cap}</div><div class="muted" style="font-size:12px"><strong>Next:</strong> ${next} · Start at ${nextTarget}</div></div>`).join("");
     $("pushStat").textContent=`${data.pushups} reps`;
     $("history").innerHTML=data.history.length?data.history.slice(0,7).map(item=>`<div class="between" style="padding:8px 0;border-bottom:1px solid #26364b"><span>${item.date}</span><strong class="blue">Full Body · +30 XP</strong></div>`).join(""):"No workouts logged yet.";
 
