@@ -139,12 +139,12 @@ footer{border-top:1px solid var(--line);padding-top:16px;margin-top:24px;font-si
   ];
   // Progression milestones: complete every set at the cap with clean form before upgrading.
   const exercises = [
-    ["Push-ups","3 sets × 4–5 reps","Chest, shoulders, triceps","3 × 12","Decline push-ups","3 × 6"],
-    ["Bodyweight squats","3 sets × 12 reps","Quads and glutes","3 × 20","Bulgarian split squats","2 × 6 per leg"],
-    ["Reverse lunges","2 sets × 8 per leg","Legs and balance","2 × 12 per leg","Bulgarian split squats","2 × 6 per leg"],
-    ["Pike push-ups","2 sets × 4–5 reps","Shoulders","3 × 10","Feet-elevated pike push-ups","3 × 5"],
-    ["Glute bridges","3 sets × 12 reps","Glutes and hamstrings","3 × 20","Single-leg glute bridges","3 × 8 per leg"],
-    ["Plank","3 sets × 20–30 sec","Core","3 × 60 sec","Hollow body hold","3 × 20 sec"]
+    ["Push-ups","3 sets × 4–5 reps","Chest, shoulders, triceps","3 × 12","Decline push-ups","3 × 6",10],
+    ["Bodyweight squats","3 sets × 12 reps","Quads and glutes","3 × 20","Bulgarian split squats","2 × 6 per leg",8],
+    ["Reverse lunges","2 sets × 8 per leg","Legs and balance","2 × 12 per leg","Bulgarian split squats","2 × 6 per leg",10],
+    ["Pike push-ups","2 sets × 4–5 reps","Shoulders","3 × 10","Feet-elevated pike push-ups","3 × 5",12],
+    ["Glute bridges","3 sets × 12 reps","Glutes and hamstrings","3 × 20","Single-leg glute bridges","3 × 8 per leg",6],
+    ["Plank","3 sets × 20–30 sec","Core","3 × 60 sec","Hollow body hold","3 × 20 sec",8]
   ];
   const save = () => {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
@@ -210,7 +210,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;margin-top:24px;font-si
     const hq=data.hiddenQuest;const cooldown=data.questCooldownUntil&&data.questCooldownUntil>=today();
     $("hiddenQuest").innerHTML=cooldown?`<div class="muted">Quest failed. Recovery cooldown active until ${data.questCooldownUntil}. The next challenge will be tougher.</div>`:hq?`<div class="blue" style="font-weight:800">MYSTERY CHALLENGE · ${hq.exerciseName}</div><p style="font-size:13px">Reach the upgrade benchmark: <strong>${hq.benchmark}</strong></p><div class="muted" style="font-size:12px">Workouts remaining: ${hq.remaining} · Progress: ${hq.progress}/${hq.target}</div>`:`<div class="muted">No hidden quest active. Complete a workout on a scheduled day to trigger one.</div>`;
     $("pushStat").textContent=`${data.pushups} reps`;
-    $("history").innerHTML=data.history.length?data.history.slice(0,7).map(item=>`<div class="between" style="padding:8px 0;border-bottom:1px solid #26364b"><span>${item.date}</span><strong class="blue">Full Body · +30 XP</strong></div>`).join(""):"No workouts logged yet.";
+    $("history").innerHTML=data.history.length?data.history.slice(0,7).map(item=>`<div class="between" style="padding:8px 0;border-bottom:1px solid #26364b"><span>${item.date}</span><strong class="blue">Full Body · +20 XP</strong></div>`).join(""):"No workouts logged yet.";
 
     $("proteinLabel").textContent=`${data.protein} / 140g`;
     $("proteinBar").style.width=`${Math.min(100,data.protein/140*100)}%`;
@@ -297,10 +297,10 @@ footer{border-top:1px solid var(--line);padding-top:16px;margin-top:24px;font-si
     if(data.weekStart!==weekKey()){data.weekStart=weekKey();data.workoutsThisWeek=0;data.movementThisWeek=0;data.weekly=[];}
     data.workoutsThisWeek++;
     data.movementThisWeek++;
-    data.xp+=30; touch();
+    data.xp+=20; touch();
     if(data.workoutsThisWeek>=3&&!data.weekly.includes(`${data.weekStart}:w3`)){data.weekly.push(`${data.weekStart}:w3`);data.xp+=60;}
     if(data.movementThisWeek>=5&&!data.weekly.includes(`${data.weekStart}:w5`)){data.weekly.push(`${data.weekStart}:w5`);data.xp+=40;}
-    save();render();notify("WORKOUT COMPLETED · XP AWARDED");
+    save();render();notify("WORKOUT COMPLETED · +20 BONUS XP");
   });
   $("addProtein").addEventListener("click",()=>{
     const amount=Number($("proteinInput").value);
